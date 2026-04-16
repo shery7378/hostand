@@ -1,0 +1,59 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    # Redirect SOLO la home del dominio principale a /login
+RewriteCond %{HTTP_HOST} ^(www\.)?hostand\.eu$ [NC]
+RewriteCond %{REQUEST_URI} ^/$
+RewriteRule ^$ https://hostand.eu/login [R=302,L]
+
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Serve existing files (images, css, js, etc.) directly
+    RewriteCond %{REQUEST_URI} !(\.css|\.js|\.png|\.jpg|\.jpeg|\.gif|robots\.txt|\.ico|\.woff|\.woff2|\.ttf|\.svg)$ [NC]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+    # Serve assets from public/ folder
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(css|assets|landing|uploads|installer|js)/(.*)$ public/$1/$2 [L,NC]
+
+    # Serve storage files directly from storage/app/public
+    RewriteCond %{REQUEST_URI} ^/storage/(.*)$
+    RewriteCond %{DOCUMENT_ROOT}/storage/app/public/%1 -f
+    RewriteRule ^storage/(.*)$ storage/app/public/$1 [L,NC]
+
+</IfModule>
+
+# PHP handler for cPanel servers
+<IfModule mod_fcgid.c>
+    AddHandler fcgid-script .php .php5 .php7 .phtml
+    FcgidWrapper /usr/local/cpanel/cgi-sys/sp-ea-php83 .php
+    FcgidWrapper /usr/local/cpanel/cgi-sys/sp-ea-php83 .php5
+    FcgidWrapper /usr/local/cpanel/cgi-sys/sp-ea-php83 .php7
+    FcgidWrapper /usr/local/cpanel/cgi-sys/sp-ea-php83 .phtml
+</IfModule>
+
+# SP BEGIN php handler
+<IfModule mod_fcgid.c>
+          AddHandler fcgid-script .php .php5 .php7 .phtml
+          FcgidWrapper    /usr/local/cpanel/cgi-sys/sp-ea-php83 .php
+          FcgidWrapper    /usr/local/cpanel/cgi-sys/sp-ea-php83 .php5
+          FcgidWrapper    /usr/local/cpanel/cgi-sys/sp-ea-php83 .php7
+          FcgidWrapper    /usr/local/cpanel/cgi-sys/sp-ea-php83 .phtml
+</IfModule>
+# SP END php handler
+
